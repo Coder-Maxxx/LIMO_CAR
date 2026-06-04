@@ -1,0 +1,37 @@
+# ============================================================================
+# LIMO 训练环境 Python 依赖（精确版本，与导师参照机器一致）
+# ----------------------------------------------------------------------------
+# 使用前提：
+#   1. 已在 WSL2 Ubuntu 22.04 中创建并激活 Python 3.10 venv
+#      （venv 需带 --system-site-packages，以便访问系统 ROS2 的 Python 包）
+#   2. PyTorch 必须从官方 CUDA 12.6 源安装，不能用本文件直接 pip install -r，
+#      因为 torch==2.12.0+cu126 不在 PyPI 默认源里。请先单独装 torch：
+#
+#        pip install torch==2.12.0 --index-url https://download.pytorch.org/whl/cu126
+#
+#      然后再 pip install -r requirements.txt 装其余包（torch 行会被跳过/已满足）。
+#
+# 说明：本项目只用到 torch，未安装 torchvision / torchaudio。
+# ============================================================================
+
+# --- 深度学习（GPU 版，CUDA 12.6） ---
+# 注意：下面这行仅作版本记录；实际安装请用上方 --index-url 命令。
+torch==2.12.0+cu126
+
+# --- 科学计算 ---
+numpy==2.2.6
+scipy==1.8.0
+pandas==2.3.3
+
+# --- 可视化 / 训练监控 ---
+matplotlib==3.10.9
+tensorboard==2.20.0
+tensorboard-data-server==0.7.2
+
+# --- 机器人 / 坐标变换 ---
+transforms3d==0.3.1
+
+# --- 配置 / 构建辅助（ROS2 colcon 链路需要） ---
+PyYAML==5.4.1
+empy==3.3.4
+setuptools==59.6.0

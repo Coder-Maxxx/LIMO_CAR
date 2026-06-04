@@ -1,0 +1,74 @@
+<?xml version="1.0" ?>
+<sdf version="1.5">
+  <world name="default">
+    <!-- gazebo_ros_state: provides /gazebo/set_entity_state and friends -->
+    <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so">
+      <ros>
+        <namespace>/gazebo</namespace>
+      </ros>
+      <update_rate>30.0</update_rate>
+    </plugin>
+
+    <!-- Light + ground -->
+    <include><uri>model://sun</uri></include>
+    <include><uri>model://ground_plane</uri></include>
+
+    <!-- ===== Phase 2: 1 个中线障碍，强制 agent 学转向 dodge =====
+         Phase 1 (无障碍) ✅ 已通过；Phase 3 再加更多柱子。 -->
+    <model name="obstacle_1">
+      <static>true</static>
+      <pose>1.5 0.0 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><cylinder><radius>0.2</radius><length>0.5</length></cylinder></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.2</radius><length>0.5</length></cylinder></geometry>
+          <material><ambient>0.8 0.2 0.2 1</ambient><diffuse>0.8 0.2 0.2 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== 两侧围墙（防止小车绕到外侧） =====
+         y=±1.5（中心），长 6m，覆盖 x∈[-0.5, +5.5]。 -->
+    <model name="wall_left">
+      <static>true</static>
+      <pose>2.5 1.5 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>6.0 0.1 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>6.0 0.1 0.5</size></box></geometry>
+          <material><ambient>0.5 0.5 0.6 1</ambient><diffuse>0.5 0.5 0.6 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_right">
+      <static>true</static>
+      <pose>2.5 -1.5 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>6.0 0.1 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>6.0 0.1 0.5</size></box></geometry>
+          <material><ambient>0.5 0.5 0.6 1</ambient><diffuse>0.5 0.5 0.6 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 目标点视觉标记（绿色短圆柱，无碰撞体） -->
+    <model name="goal_marker">
+      <static>true</static>
+      <pose>3.0 0.0 0.05 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><cylinder><radius>0.3</radius><length>0.05</length></cylinder></geometry>
+          <material><ambient>0.2 0.8 0.2 0.6</ambient><diffuse>0.2 0.8 0.2 0.6</diffuse></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

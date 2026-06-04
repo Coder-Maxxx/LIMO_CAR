@@ -1,0 +1,227 @@
+<?xml version="1.0" ?>
+<sdf version="1.5">
+  <world name="default">
+    <!-- gazebo_ros_state: 提供 /gazebo/set_entity_state /get_entity_state /model_states -->
+    <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so">
+      <ros>
+        <namespace>/gazebo</namespace>
+      </ros>
+      <update_rate>30.0</update_rate>
+    </plugin>
+
+    <!-- 实时性能：训练时尽量快 -->
+    <physics name="default_physics" default="0" type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+
+    <include><uri>model://sun</uri></include>
+    <include><uri>model://ground_plane</uri></include>
+
+    <!-- ============ 外墙：11m x 11m 房间 ============
+         坐标系：地图中心为原点，走廊沿 x 方向
+         走廊：y ∈ [-1.0, +1.0], x ∈ [-5.5, +5.5]
+         起点：x=-5.0, y=0；终点：x=+5.0, y=0 -->
+
+    <!-- 南墙 (x = -5.5) -->
+    <model name="wall_south">
+      <static>true</static>
+      <pose>-5.5 0.0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.1 11.0 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.1 11.0 1.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 北墙 (x = +5.5) -->
+    <model name="wall_north">
+      <static>true</static>
+      <pose>5.5 0.0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.1 11.0 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.1 11.0 1.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 西墙 (y = -5.5) -->
+    <model name="wall_west">
+      <static>true</static>
+      <pose>0.0 -5.5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>11.0 0.1 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>11.0 0.1 1.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 东墙 (y = +5.5) -->
+    <model name="wall_east">
+      <static>true</static>
+      <pose>0.0 5.5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>11.0 0.1 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>11.0 0.1 1.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ============ 走廊内侧的"软墙"：限制 agent 不可逃出走廊 ============
+         走廊宽 2m (y ∈ [-1, +1])。
+         走廊两侧 (y=±1.0) 加薄墙，把 agent 限制在中间直道里
+         墙厚 0.05m，高 0.5m，长度 11m -->
+    <model name="corridor_left">
+      <static>true</static>
+      <pose>0.0 1.0 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>11.0 0.05 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>11.0 0.05 0.5</size></box></geometry>
+          <material><ambient>0.4 0.4 0.45 1</ambient><diffuse>0.4 0.4 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="corridor_right">
+      <static>true</static>
+      <pose>0.0 -1.0 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>11.0 0.05 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>11.0 0.05 0.5</size></box></geometry>
+          <material><ambient>0.4 0.4 0.45 1</ambient><diffuse>0.4 0.4 0.45 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ============ 四角的大方块（仅视觉，走廊外，模拟图中场景） ============
+         尺寸 1.5m x 1.5m x 0.5m，分别放在四个象限离墙 0.5m 处 -->
+    <model name="block_nw">
+      <static>true</static>
+      <pose>-3.0 3.0 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>1.5 1.5 0.5</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>1.5 1.5 0.5</size></box></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="block_ne">
+      <static>true</static>
+      <pose>3.0 3.0 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>1.5 1.5 0.5</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>1.5 1.5 0.5</size></box></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="block_sw">
+      <static>true</static>
+      <pose>-3.0 -3.0 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>1.5 1.5 0.5</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>1.5 1.5 0.5</size></box></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="block_se">
+      <static>true</static>
+      <pose>3.0 -3.0 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>1.5 1.5 0.5</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>1.5 1.5 0.5</size></box></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ============ 走廊地标（橘色平面贴在地上，仅视觉） ============ -->
+    <model name="corridor_floor_mark">
+      <static>true</static>
+      <pose>0.0 0.0 0.001 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>11.0 2.0 0.001</size></box></geometry>
+          <material><ambient>0.95 0.50 0.20 0.8</ambient><diffuse>0.95 0.50 0.20 0.8</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ============ 起点 / 终点视觉标记 ============ -->
+    <model name="start_marker">
+      <static>true</static>
+      <pose>-5.0 0.0 0.01 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><cylinder><radius>0.3</radius><length>0.02</length></cylinder></geometry>
+          <material><ambient>0.2 0.4 0.95 0.7</ambient><diffuse>0.2 0.4 0.95 0.7</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="goal_marker">
+      <static>true</static>
+      <pose>4.0 0.0 0.02 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><cylinder><radius>0.4</radius><length>0.04</length></cylinder></geometry>
+          <material><ambient>0.2 0.85 0.2 0.7</ambient><diffuse>0.2 0.85 0.2 0.7</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ============ 2 个可移动小障碍（0.5m x 0.5m x 0.5m） ============
+         初始放在走廊内的典型位置（供静态查看用）。
+         训练 reset 时 SetEntityState 会每轮随机覆盖位置，y 错位保证通道畅通。 -->
+    <model name="dyn_obs_0">
+      <static>true</static>
+      <pose>-2.0 0.4 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.5 0.5 0.5</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.5 0.5 0.5</size></box></geometry>
+          <material><ambient>0.9 0.2 0.2 1</ambient><diffuse>0.9 0.2 0.2 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="dyn_obs_1">
+      <static>true</static>
+      <pose>2.0 -0.4 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.5 0.5 0.5</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.5 0.5 0.5</size></box></geometry>
+          <material><ambient>0.9 0.2 0.2 1</ambient><diffuse>0.9 0.2 0.2 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

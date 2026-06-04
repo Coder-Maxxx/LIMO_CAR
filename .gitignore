@@ -1,0 +1,28 @@
+# 训练产物
+*.pth
+*.pt
+*.ckpt
+*.npz
+experiments/
+runs/
+logs/
+log/
+checkpoints/
+checkpoints_*/
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 构建产物
+build/
+install/
+
+# 调试备份
+*.bak
+*.bak_*
+*.save
+
+# 大文件 / 杂项
+*.mp4
+*.bag
